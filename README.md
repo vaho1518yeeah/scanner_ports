@@ -25,8 +25,8 @@
 ### Вариант 2: Запуск из исходного кода
 1. **Склонируйте репозиторий:**
    ```bash
-   git clone https://github.com
-   cd ИМЯ_РЕПОЗИТОРИЯ
+   git clone https://github.com/vaho1518yeeah/scanner_ports
+   cd scanner_ports
    ```
 2. *(Опционально)* **Перекомпилируйте C++ DLL через MinGW `g++`:**
    ```bash

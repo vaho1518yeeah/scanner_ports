@@ -7,8 +7,10 @@ import ipaddress
 
 COMMON_SERVICES = {
     21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS",
-    80: "HTTP", 110: "POP3", 143: "IMAP", 443: "HTTPS", 445: "SMB",
-    3306: "MySQL", 3389: "RDP", 5432: "PostgreSQL", 6379: "Redis", 8080: "HTTP-Proxy"
+    80: "HTTP", 110: "POP3", 135: "MSRPC", 139: "NetBIOS", 143: "IMAP",
+    443: "HTTPS", 445: "SMB", 1900: "UPnP", 3306: "MySQL", 3389: "RDP",
+    5353: "mDNS", 5355: "LLMNR", 5432: "PostgreSQL", 6379: "Redis",
+    8080: "HTTP-Proxy", 8443: "HTTPS-Alt"
 }
 
 class Scanmonitor(ctypes.Structure):
@@ -52,8 +54,8 @@ def main():
     
     start_port = int(input("Введите начальный порт (1-65535): ").strip() or 1)
     end_port = int(input("Введите конечный порт (1-65535): ").strip() or 8080)
-    threads = 150 if local_ip else 60
-    timeout = 350 if local_ip else 1000
+    threads = 150 if local_ip else 10
+    timeout = 350 if local_ip else 1500
     
     max_ports = (end_port - start_port) + 1
     results = (Scanmonitor * max_ports)()
