@@ -68,6 +68,11 @@ bool check_port(const char* ip, uint16_t port, int timeout, PortScanResult& res)
         res.latency_ms = (uint32_t)chrono::duration_cast<chrono::milliseconds>(end_time - start_time).count();
         memset(res.banner, 0, sizeof(res.banner));
 
+        if (port == 80 || port == 443 || port == 8000 || port == 8080) {
+            const char* http_brobe = "HEAD / HTTP/1.0\r\n\r\n";
+            send(sock, http_brobe, (int)strlen(http_brobe), 0);
+        }
+
         fd_set read_ds;
         FD_ZERO(&read_ds);
         FD_SET(sock, &read_ds);

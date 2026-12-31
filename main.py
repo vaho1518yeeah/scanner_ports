@@ -3,6 +3,7 @@ import os
 import sys
 import socket
 import time 
+from urllib.parse import urlparse
 import ipaddress
 
 COMMON_SERVICES = {
@@ -43,28 +44,48 @@ def main():
     ]
     lib.scan_range.restype = ctypes.c_int
     
-    target_ip = input("Введите IP-адрес или домен для сканирования: ").strip()
+    target_input = input("Введите IP-адрес или домен для сканирования: ").strip()
+    if "://" in target_input:
+        target = urlparse(target_input).hostname or ""
+    else:
+        target = target_input.split("/")[0].split(":")[0]
     try:
-        target_ip = socket.gethostbyname(target_ip)
+        target_res = socket.gethostbyname(target)
     except socket.gaierror:
-        print("IP-адрес или домен не найден.")
+        print(f"IP-адрес или домен не найден для {target_res}")
+        return
+    except Exception:
+        print("Произошла непредвиденная ошибка")
+    
+    local_ip = ipaddress.ip_address(target_res).is_private
+    
+    try:    
+        start_port = int(input("Введите начальный порт (1-65535): ").strip() or 1)
+        end_port = int(input("Введите конечный порт (1-65535): ").strip() or 8080)
+            
+    except ValueError:
+        print("Числа должны быть целыми!")
+        return
+        
+    if not (1 <= start_port <= 65535 and 1 <= end_port <= 65535):
+        print("Неправильно задан диапозон проверки.")
         return
     
-    local_ip = ipaddress.ip_address(target_ip).is_private
+    if start_port > end_port:
+        print("Начальный диапозон больше конечного")
+        return
     
-    start_port = int(input("Введите начальный порт (1-65535): ").strip() or 1)
-    end_port = int(input("Введите конечный порт (1-65535): ").strip() or 8080)
-    threads = 150 if local_ip else 10
-    timeout = 350 if local_ip else 1500
+    threads = 550 if local_ip else 150
+    timeout = 250 if local_ip else 750
     
     max_ports = (end_port - start_port) + 1
     results = (Scanmonitor * max_ports)()
     
-    print(f"\n[*] Сканирую {target_ip} ({target_ip}) | Порты: {start_port}-{end_port} | Потоков: {threads}...")
+    print(f"\n[*] Сканирую {target_res} ({target_res}) | Порты: {start_port}-{end_port} | Потоков: {threads}...")
     t0 = time.perf_counter()
     
     scanned_ports = lib.scan_range(
-        target_ip.encode('utf-8'),
+        target_res.encode('utf-8'),
         start_port,
         end_port,
         timeout,

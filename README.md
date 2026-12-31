@@ -1,4 +1,4 @@
-# Hybrid Port Scanner (Python + C++ DLL)
+# Port Scanner (Python + C++ DLL)
 
 Высокоскоростной многопоточный сканер портов и инструмент сетевой диагностики для Windows. Проект построен на гибридной архитектуре: низкоуровневое сетевое ядро реализовано на **C++ (`Winsock2`)** и скомпилировано в нативную библиотеку `.dll`, а пользовательский интерфейс и обработка данных написаны на **Python (`ctypes`)**.
 
@@ -11,18 +11,13 @@
 - **Нулевые внешние зависимости в рантайме** — Python-обёртка использует только стандартную библиотеку (`ctypes`, `socket`, `ipaddress`).
 
 ## Структура проекта
-- `scanner_core.cpp` — исходный код сетевого ядра на C++ (Winsock2, пул потоков, Banner Grabbing)
+- `scanner_ports.cpp` — исходный код сетевого ядра на C++ (Winsock2, пул потоков, Banner Grabbing)
 - `main.py` — консольный интерфейс на Python, резолвинг доменов и взаимодействие с DLL через `ctypes`
-- `scanner_core.dll` — скомпилированная библиотека для Windows (x64)
+- `scanner_ports.dll` — скомпилированная библиотека для Windows (x64)
 
 ## Запуск и сборка
 
-### Вариант 1: Готовая сборка (Windows)
-1. Скачайте архив `PortScanner.zip` из раздела **Releases**.
-2. Распакуйте архив в любую папку (не удаляя директорию `_internal` рядом с исполняемым файлом).
-3. Запустите `PortScanner.exe`.
-
-### Вариант 2: Запуск из исходного кода
+### Вариант 1: Запуск из исходного кода
 1. **Склонируйте репозиторий:**
    ```bash
    git clone https://github.com/vaho1518yeeah/scanner_ports
@@ -37,7 +32,7 @@
    python main.py
    ```
 
-### Вариант 3: Упаковка в `.exe` (`PyInstaller`)
+### Вариант 2: Упаковка в `.exe` (`PyInstaller`)
 ```bash
 pip install pyinstaller
 pyinstaller --onedir --noupx --add-binary "scanner_ports.dll;." --name "PortScanner" main.py
