@@ -45,10 +45,19 @@ def main():
     lib.scan_range.restype = ctypes.c_int
     
     target_input = input("Введите IP-адрес или домен для сканирования: ").strip()
+    if not target_input:
+        print("Строка не может быть пустой")
+        return
+    
     if "://" in target_input:
         target = urlparse(target_input).hostname or ""
     else:
         target = target_input.split("/")[0].split(":")[0]
+    
+    if not target:
+        print(f"Не удалось извлечь домен или ip из {target_input}")
+        return    
+    
     try:
         target_res = socket.gethostbyname(target)
     except socket.gaierror:
