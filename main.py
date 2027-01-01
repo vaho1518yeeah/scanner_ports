@@ -55,8 +55,7 @@ def main():
         target = target_input.split("/")[0].split(":")[0]
     
     if not target:
-        print(f"Не удалось извлечь домен или ip из {target_input}")
-        return    
+        raise ValueError(f"Не удалось извлечь домен или ip из {target_input}")
     
     try:
         target_res = socket.gethostbyname(target)
@@ -65,6 +64,7 @@ def main():
         return
     except Exception:
         print("Произошла непредвиденная ошибка")
+        return
     
     local_ip = ipaddress.ip_address(target_res).is_private
     
