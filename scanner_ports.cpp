@@ -35,6 +35,8 @@ bool check_port(const char* ip, uint16_t port, int timeout, PortScanResult& res)
     addr.sin_port = htons(port);
     inet_pton(AF_INET, ip, &addr.sin_addr);
 
+    if (inet_pton(AF_INET, ip, &addr.sin_addr) <= 0) { closesocket(sock); return false; }
+
     auto start_time = chrono::steady_clock::now();
 
     connect(sock, (sockaddr*)&addr, sizeof(addr));
@@ -68,15 +70,15 @@ bool check_port(const char* ip, uint16_t port, int timeout, PortScanResult& res)
         res.latency_ms = (uint32_t)chrono::duration_cast<chrono::milliseconds>(end_time - start_time).count();
         memset(res.banner, 0, sizeof(res.banner));
 
-        if (port == 80 || port == 8000 || port == 8080) {
-            const char* http_brobe = "HEAD / HTTP/1.0\r\n\r\n";
-            send(sock, http_brobe, (int)strlen(http_brobe), 0);
+        if (port == 80 || port == 8000 || port == 8080 || port == 8888) {
+            const char* http_probe = "HEAD / HTTP/1.0\r\n\r\n";
+            send(sock, http_probe, (int)strlen(http_probe), 0);
         }
 
         fd_set read_ds;
         FD_ZERO(&read_ds);
         FD_SET(sock, &read_ds);
-        timeval banner_tv{0, 200000}; // 200 ms
+        timeval banner_tv{0, 800000}; // 800 ms
 
         if (select(0, &read_ds, nullptr, nullptr, &banner_tv) > 0) {
             int bytes = recv(sock, res.banner, sizeof(res.banner) - 1, 0);

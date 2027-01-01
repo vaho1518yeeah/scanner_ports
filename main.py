@@ -86,13 +86,13 @@ def main():
         print("Начальный диапозон больше конечного")
         return
     
-    threads = 550 if local_ip else 150
-    timeout = 250 if local_ip else 750
+    threads = 150 if local_ip else 50
+    timeout = 250 if local_ip else 1000
     
     max_ports = (end_port - start_port) + 1
     results = (Scanmonitor * max_ports)()
     
-    print(f"\n[*] Сканирую {target_res} ({target_res}) | Порты: {start_port}-{end_port} | Потоков: {threads}...")
+    print(f"\n[*] Сканирую {target} ({target_res}) | Порты: {start_port}-{end_port} | Потоков: {threads}...")
     t0 = time.perf_counter()
     
     scanned_ports = lib.scan_range(
@@ -126,4 +126,4 @@ def main():
     
 if __name__ == "__main__":
     main()
-    exit = input("Нажмите Enter для выхода...")
+    input("Нажмите Enter для выхода...")
