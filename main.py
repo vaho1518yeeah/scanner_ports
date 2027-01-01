@@ -35,8 +35,8 @@ def main():
     lib = ctypes.CDLL(dll_path)
     lib.scan_range.argtypes = [
         ctypes.c_char_p,
-        ctypes.c_uint16,
-        ctypes.c_uint16,
+        ctypes.c_int,
+        ctypes.c_int,
         ctypes.c_int,
         ctypes.c_int,
         ctypes.POINTER(Scanmonitor),
@@ -86,8 +86,8 @@ def main():
         print("Начальный диапозон больше конечного")
         return
     
-    threads = 150 if local_ip else 50
-    timeout = 250 if local_ip else 1000
+    threads = 16 if local_ip else 4
+    timeout = 250 if local_ip else 800
     
     max_ports = (end_port - start_port) + 1
     results = (Scanmonitor * max_ports)()
