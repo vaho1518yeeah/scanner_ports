@@ -68,7 +68,7 @@ bool check_port(const char* ip, uint16_t port, int timeout, PortScanResult& res)
         res.latency_ms = (uint32_t)chrono::duration_cast<chrono::milliseconds>(end_time - start_time).count();
         memset(res.banner, 0, sizeof(res.banner));
 
-        if (port == 80 || port == 443 || port == 8000 || port == 8080) {
+        if (port == 80 || port == 8000 || port == 8080) {
             const char* http_brobe = "HEAD / HTTP/1.0\r\n\r\n";
             send(sock, http_brobe, (int)strlen(http_brobe), 0);
         }
@@ -114,7 +114,7 @@ extern "C" __declspec(dllexport) int scan_range (
     if (WSAStartup(MAKEWORD(2, 2), &ws) != 0) return -1;
 
     atomic<uint32_t> current_port(start_port);
-    atomic<int> result_count(0);
+    int found_count = 0;
     mutex result_mutex;
 
     auto worker = [&]() {
@@ -125,10 +125,9 @@ extern "C" __declspec(dllexport) int scan_range (
             PortScanResult res{};
             if (check_port(ip, (uint16_t)p, timeout, res)) {
                 lock_guard<mutex> lock(result_mutex);
-                int idx = result_count.load();
-                if (idx < max_results) {
-                    results[idx] = res;
-                    result_count.fetch_add(1);
+                if (found_count < max_results) {
+                    results[found_count] = res;
+                    found_count++;
                 }
             }
         }
@@ -144,5 +143,5 @@ extern "C" __declspec(dllexport) int scan_range (
     }
 
     WSACleanup();
-    return result_count.load();
+    return found_count;
 }

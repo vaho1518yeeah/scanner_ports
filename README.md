@@ -25,7 +25,7 @@
    git clone https://github.com/vaho1518yeeah/scanner_ports
    cd scanner_ports
    ```
-2. *(Опционально)* **Перекомпилируйте C++ DLL через MinGW `g++`:**
+2. **Перекомпилируйте C++ DLL через MinGW `g++`:**
    ```bash
    g++ -O3 -shared -o scanner_ports.dll scanner_ports.cpp -lws2_32 -static-libgcc -static-libstdc++
    ```
@@ -39,6 +39,10 @@
 pip install pyinstaller
 pyinstaller --onedir --noupx --add-binary "scanner_ports.dll;." --name "PortScanner" main.py
 ```
+
+### Вариант 3: Скачать zip архив в релизах
+- Скачивайте архив и вытащите из него файл с "exe" и библиотеками внутри _internal.
+- Не вытаскивайте файл exe из папки, потому-что он не будет запускаться!
 
 ## Примечание по использованию
 - Инструмент предназначен для аудита собственных серверов, проверки сетевой доступности и диагностики локальных сетей.

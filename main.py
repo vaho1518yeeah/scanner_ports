@@ -48,23 +48,25 @@ def main():
     if not target_input:
         print("Строка не может быть пустой")
         return
-    
-    if "://" in target_input:
-        target = urlparse(target_input).hostname or ""
-    else:
-        target = target_input.split("/")[0].split(":")[0]
-    
-    if not target:
-        raise ValueError(f"Не удалось извлечь домен или ip из {target_input}")
-    
+
     try:
+        if "://" in target_input:
+            target = urlparse(target_input).hostname or ""
+        else:
+            target = target_input.split("/")[0].split(":")[0].strip()
+
+        if not target:
+            print(f"Не удалось извлечь домен или IP из '{target_input}'")
+            return
+
         target_res = socket.gethostbyname(target)
     except socket.gaierror:
-        print(f"IP-адрес или домен не найден для {target_res}")
+        print(f"IP-адрес или домен не найден для '{target}'")
         return
     except Exception:
-        print("Произошла непредвиденная ошибка")
+        print(f"Некорректный формат адреса: '{target_input}'")
         return
+
     
     local_ip = ipaddress.ip_address(target_res).is_private
     
