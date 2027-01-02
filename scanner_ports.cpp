@@ -24,15 +24,15 @@ struct PortScanResult {
 
 void grab_banner(SOCKET sock, uint16_t port, char* banner, size_t len_banner) {
     if (port == 80 || port == 8000 || port == 8080 || port == 8888) {
-            const char* http_probe = "HEAD / HTTP/1.0\r\n\r\n";
+            const char* http_probe = "HEAD / HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n";
             send(sock, http_probe, (int)strlen(http_probe), 0);
         }
 
     WSAPOLLFD pfd {};
     pfd.fd = sock;
-    pfd.events = POLLOUT;
+    pfd.events = POLLIN;
 
-    if (WSAPoll(&pfd, 1, 600) > 0 && (pfd.revents && POLLRDNORM)) {
+    if (WSAPoll(&pfd, 1, 600) > 0 && (pfd.revents & (POLLIN | POLLHUP))) {
         int bytes = recv(sock, banner, (int)len_banner - 1, 0);
         if (bytes > 0) {
             for (int i = 0; i < bytes; ++i) {
@@ -75,7 +75,6 @@ void check_port(const char* ip,const vector<uint16_t> port, int timeout, vector<
 
     start_times[i] = chrono::steady_clock::now();
     connect(sock, (sockaddr*)&addr, sizeof(addr));
-    this_thread::sleep_for(chrono::milliseconds(2));
 
     pfds[i].fd = sock;
     pfds[i].events = POLLOUT;
@@ -99,7 +98,6 @@ void check_port(const char* ip,const vector<uint16_t> port, int timeout, vector<
         for (size_t i = 0; i < count; ++i) {
             if (!active[i] || pfds[i].revents == 0) continue;
 
-            // Если пришёл сигнал записи (успех) или ошибки/сброса (отказ)
             if (pfds[i].revents & (POLLOUT| POLLERR | POLLHUP)) {
                 bool is_opened = false;
 
@@ -109,7 +107,6 @@ void check_port(const char* ip,const vector<uint16_t> port, int timeout, vector<
                     sockaddr_in peer{};
                     int peer_len = sizeof(peer);
 
-                    // Контрольная проверка Windows: SO_ERROR == 0 и наличие удалённого пира
                     if (getsockopt(pfds[i].fd, SOL_SOCKET, SO_ERROR, (char*)&sock_err, &len) == 0 &&
                         sock_err == 0 &&
                         getpeername(pfds[i].fd, (sockaddr*)&peer, &peer_len) == 0) {
@@ -130,7 +127,6 @@ void check_port(const char* ip,const vector<uint16_t> port, int timeout, vector<
                     batch_open.push_back(res);
                 }
 
-                // Сразу закрываем отработанный сокет и исключаем его из следующего WSAPoll
                 closesocket(pfds[i].fd);
                 pfds[i].fd = INVALID_SOCKET;
                 active[i] = false;
