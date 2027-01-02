@@ -11,7 +11,7 @@
 ## Сборка и запуск из исходников
 1. Склонируйте репозиторий:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/vaho1518yeeah/scanner_ports/tree/main.git
    cd scanner_ports
    ```
 2. Скомпилируйте библиотеку `scanner_ports.dll` из `scanner_ports.cpp` (компилятором MinGW `g++`):
