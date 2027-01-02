@@ -46,7 +46,7 @@ void grab_banner(SOCKET sock, uint16_t port, char* banner, size_t len_banner) {
 }
 
 
-void check_port(const char* ip,const vector<uint16_t> port, int timeout, vector<PortScanResult>& batch_open) {
+void check_port(const char* ip, const vector<uint16_t>& port, int timeout, vector<PortScanResult>& batch_open) {
     size_t count = port.size();
     if (count == 0) return;
 
@@ -58,34 +58,34 @@ void check_port(const char* ip,const vector<uint16_t> port, int timeout, vector<
     base_addr.sin_family = AF_INET;
     if (inet_pton(AF_INET, ip, &base_addr.sin_addr) <= 0) return;
 
-    linger lg {1, 0};
-    for (size_t i=0; i < count; i++) {
+    linger lg{1, 0};
+
+    for (size_t i = 0; i < count; ++i) {
         SOCKET sock = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
         if (sock == INVALID_SOCKET) {
             pfds[i].fd = INVALID_SOCKET;
-            continue; 
+            continue;
         }
-    
 
-    u_long mode = 1;
-    ioctlsocket(sock, FIONBIO, &mode);
+        u_long mode = 1;
+        ioctlsocket(sock, FIONBIO, &mode);
 
-    sockaddr_in addr = base_addr;
-    addr.sin_port = htons(port[i]);
+        sockaddr_in addr = base_addr;
+        addr.sin_port = htons(port[i]);
 
-    start_times[i] = chrono::steady_clock::now();
-    connect(sock, (sockaddr*)&addr, sizeof(addr));
+        start_times[i] = chrono::steady_clock::now();
+        connect(sock, (sockaddr*)&addr, sizeof(addr));
 
-    pfds[i].fd = sock;
-    pfds[i].events = POLLOUT;
-    pfds[i].revents = 0;
-    active[i] = true;
+        pfds[i].fd = sock;
+        pfds[i].events = POLLOUT;
+        pfds[i].revents = 0;
+        active[i] = true;
     }
 
     auto batch_start = chrono::steady_clock::now();
-    int remaing = (int)count;
+    int remaining = (int)count;
 
-    while (remaing > 0) {
+    while (remaining > 0) {
         int elapsed = (int)chrono::duration_cast<chrono::milliseconds>(
             chrono::steady_clock::now() - batch_start
         ).count();
@@ -98,7 +98,7 @@ void check_port(const char* ip,const vector<uint16_t> port, int timeout, vector<
         for (size_t i = 0; i < count; ++i) {
             if (!active[i] || pfds[i].revents == 0) continue;
 
-            if (pfds[i].revents & (POLLOUT| POLLERR | POLLHUP)) {
+            if (pfds[i].revents & (POLLOUT | POLLERR | POLLHUP)) {
                 bool is_opened = false;
 
                 if ((pfds[i].revents & POLLOUT) && !(pfds[i].revents & (POLLERR | POLLHUP))) {
@@ -127,21 +127,23 @@ void check_port(const char* ip,const vector<uint16_t> port, int timeout, vector<
                     batch_open.push_back(res);
                 }
 
+                setsockopt(pfds[i].fd, SOL_SOCKET, SO_LINGER, (const char*)&lg, sizeof(lg));
                 closesocket(pfds[i].fd);
                 pfds[i].fd = INVALID_SOCKET;
                 active[i] = false;
-                remaing--;
+                remaining--;
             }
         }
     }
 
-    // 3. Закрываем все оставшиеся сокеты, которые не ответили за timeout (фильтруемые)
     for (size_t i = 0; i < count; ++i) {
         if (active[i] && pfds[i].fd != INVALID_SOCKET) {
+            setsockopt(pfds[i].fd, SOL_SOCKET, SO_LINGER, (const char*)&lg, sizeof(lg));
             closesocket(pfds[i].fd);
         }
     }
 }
+
 
 extern "C" __declspec(dllexport) int scan_range (
     const char* ip,
